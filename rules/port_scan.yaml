@@ -1,0 +1,17 @@
+id: NET-SCAN-001
+name: Possible Port Scan
+description: >
+  Detects a single source IP making connection attempts to many distinct
+  destination ports on a host within a short window, a common indicator of
+  network reconnaissance / port scanning.
+severity: medium
+event_type: network_connection
+threshold: 15
+window_seconds: 60
+group_by:
+  - source_ip
+  - destination_ip
+distinct_field: destination_port
+distinct_threshold: 10
+enabled: true
+tags: [network, reconnaissance]

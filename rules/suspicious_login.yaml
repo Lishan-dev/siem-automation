@@ -1,0 +1,18 @@
+id: AUTH-SUSPICIOUS-001
+name: Successful Login After Multiple Failures
+description: >
+  Detects a successful authentication event occurring shortly after several
+  failed attempts for the same user/source, which may indicate a successful
+  brute-force or credential-stuffing attack.
+severity: critical
+event_type: authentication_success
+precondition:
+  event_type: authentication_failure
+  threshold: 3
+  window_seconds: 300
+group_by:
+  - source_ip
+  - username
+window_seconds: 300
+enabled: true
+tags: [authentication, credential-compromise]

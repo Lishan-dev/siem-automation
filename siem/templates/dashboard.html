@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>python-siem dashboard</title>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Arial, sans-serif; margin: 2rem; background: #0f1115; color: #e6e6e6; }
+    h1 { font-size: 1.4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .card { background: #1a1d24; border: 1px solid #2a2e37; border-radius: 8px; padding: 1rem; }
+    .card h2 { font-size: 0.85rem; text-transform: uppercase; color: #9aa0ab; margin: 0 0 0.5rem 0; }
+    .card .value { font-size: 2rem; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #2a2e37; }
+    .sev-critical { color: #ff5c5c; } .sev-high { color: #ff9f43; }
+    .sev-medium { color: #f6d743; } .sev-low { color: #7ed6a5; } .sev-info { color: #9aa0ab; }
+    .muted { color: #9aa0ab; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>python-siem &mdash; Security Dashboard</h1>
+  <p class="muted">Window: last {{ summary.window_hours }} hour(s). Auto-refresh this page for live-ish stats.</p>
+
+  <div class="grid">
+    <div class="card"><h2>Total Events</h2><div class="value">{{ summary.total_events }}</div></div>
+    <div class="card"><h2>Total Alerts</h2><div class="value">{{ summary.total_alerts }}</div></div>
+    <div class="card">
+      <h2>Alerts by Severity</h2>
+      <table>
+        {% for sev, count in summary.alerts_by_severity.items() %}
+        <tr><td class="sev-{{ sev }}">{{ sev }}</td><td>{{ count }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Top Source IPs</h2>
+      <table>{% for ip, count in summary.top_source_ips %}<tr><td>{{ ip }}</td><td>{{ count }}</td></tr>{% endfor %}</table>
+    </div>
+    <div class="card">
+      <h2>Top Targeted Usernames</h2>
+      <table>{% for user, count in summary.top_usernames %}<tr><td>{{ user }}</td><td>{{ count }}</td></tr>{% endfor %}</table>
+    </div>
+    <div class="card">
+      <h2>Top Event Types</h2>
+      <table>{% for et, count in summary.top_event_types %}<tr><td>{{ et }}</td><td>{{ count }}</td></tr>{% endfor %}</table>
+    </div>
+    <div class="card">
+      <h2>Detection Rule Matches</h2>
+      <table>{% for rule, count in summary.rule_match_counts %}<tr><td>{{ rule }}</td><td>{{ count }}</td></tr>{% endfor %}</table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Recent Alerts</h2>
+    <table>
+      <tr><th>Time</th><th>Severity</th><th>Rule</th><th>Title</th><th>Status</th><th>Risk</th></tr>
+      {% for a in summary.recent_alerts %}
+      <tr>
+        <td>{{ a.timestamp }}</td>
+        <td class="sev-{{ a.severity }}">{{ a.severity }}</td>
+        <td>{{ a.rule_id }}</td>
+        <td>{{ a.title }}</td>
+        <td>{{ a.status }}</td>
+        <td>{{ a.risk_score }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</body>
+</html>

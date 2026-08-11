@@ -1,0 +1,15 @@
+id: PRIV-ESC-001
+name: Privilege or Administrative Group Change
+description: >
+  Detects events indicating a user account was granted administrative
+  privileges or added to a privileged group. A single occurrence is
+  sufficient to raise an alert since these actions are high-impact.
+severity: high
+event_type: privilege_change
+threshold: 1
+window_seconds: 60
+group_by:
+  - username
+  - hostname
+enabled: true
+tags: [privilege-escalation, account-management]

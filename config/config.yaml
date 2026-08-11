@@ -1,0 +1,49 @@
+# python-siem application configuration.
+# Secrets (API keys, DB credentials) belong in environment variables / .env, not here.
+
+database:
+  # Overridden by SIEM_DATABASE_URL env var if set.
+  url: sqlite:///./data/siem.db
+  echo: false
+
+detection:
+  enabled: true
+  rules_path: ./rules
+  # How often the detection engine re-scans for threshold/window rule matches.
+  evaluation_interval_seconds: 10
+
+correlation:
+  enabled: true
+  # Max time window in which related events (e.g. brute force -> success -> privilege
+  # escalation) are considered part of the same incident chain.
+  window_seconds: 900
+
+api:
+  # Auth is required for all state-changing and ingestion endpoints by default.
+  require_auth: true
+  rate_limit_per_minute: 120
+
+server:
+  host: 127.0.0.1
+  port: 8000
+
+syslog:
+  enabled: false
+  host: 127.0.0.1
+  port: 5140
+  protocol: udp # udp | tcp
+
+collectors:
+  files:
+    - path: ./data/sample_auth.log
+      source_type: linux_auth
+      poll_interval_seconds: 2
+      enabled: false
+
+logging:
+  level: INFO
+  json: true
+
+retention:
+  events_days: 30
+  alerts_days: 365

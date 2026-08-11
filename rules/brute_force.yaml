@@ -1,0 +1,15 @@
+id: AUTH-BRUTE-001
+name: Multiple Failed Login Attempts
+description: >
+  Detects repeated authentication failures from the same source IP against the
+  same username within a short time window, indicating a possible brute-force
+  password-guessing attack.
+severity: high
+event_type: authentication_failure
+threshold: 5
+window_seconds: 300
+group_by:
+  - source_ip
+  - username
+enabled: true
+tags: [authentication, brute-force]

@@ -1,0 +1,44 @@
+# Local development / self-hosted deployment.
+#
+# By default the API is only published to 127.0.0.1 on the host (not 0.0.0.0),
+# so the service is not exposed publicly. Edit the "ports" mapping below if you
+# need to reach it from other machines, and make sure you understand the
+# security implications (enable auth, put it behind a reverse proxy/TLS, etc).
+#
+# Usage:
+#   cp .env.example .env   # then edit .env with real secrets
+#   docker compose up --build
+
+services:
+  siem:
+    build: .
+    image: python-siem:local
+    env_file:
+      - .env
+    environment:
+      SIEM_DATABASE_URL: sqlite:///./data/siem.db
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - siem-data:/app/data
+    restart: unless-stopped
+
+  # Optional PostgreSQL backend for production use. Uncomment and set
+  # SIEM_DATABASE_URL in .env to postgresql+psycopg2://siem:changeme@postgres:5432/siem
+  # to use it instead of the default SQLite file.
+  #
+  # postgres:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: siem
+  #     POSTGRES_PASSWORD: changeme
+  #     POSTGRES_DB: siem
+  #   ports:
+  #     - "127.0.0.1:5432:5432"
+  #   volumes:
+  #     - siem-postgres-data:/var/lib/postgresql/data
+  #   restart: unless-stopped
+
+volumes:
+  siem-data:
+  # siem-postgres-data:

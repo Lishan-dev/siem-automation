@@ -1,0 +1,24 @@
+id: PROC-SUSPICIOUS-001
+name: Suspicious Process Execution
+description: >
+  Detects execution of process names commonly associated with reconnaissance,
+  credential dumping tools, or living-off-the-land techniques. This is an
+  example rule using clearly documented, publicly known tool/binary names for
+  defensive alerting - it does not target any specific real-world actor.
+severity: high
+event_type: process_execution
+threshold: 1
+window_seconds: 60
+group_by:
+  - hostname
+  - username
+match_fields:
+  process_name:
+    - mimikatz.exe
+    - psexec.exe
+    - nc.exe
+    - netcat
+    - powershell_ise.exe -enc
+    - certutil.exe -urlcache
+enabled: true
+tags: [process-execution, ttp]

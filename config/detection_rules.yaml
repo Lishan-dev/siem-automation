@@ -1,0 +1,9 @@
+# Global detection settings.
+# Individual detection rules are defined as separate YAML files under ./rules/
+# so they can be added, edited, or disabled without touching this file.
+
+settings:
+  rules_directory: ./rules
+  default_severity: medium
+  # Deduplicate alerts for the same rule + group key within this window.
+  deduplication_window_seconds: 600
